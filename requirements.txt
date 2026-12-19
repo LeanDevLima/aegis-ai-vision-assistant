@@ -1,0 +1,29 @@
+# ==============================================================================
+# Aegis AI - Assistente Inteligente de Monitoramento e Catalogacao Pessoal
+# Dependencias Python (100% Open-Source / Custo Zero)
+# Recomendado: Python 3.10 ou 3.11 (melhor compatibilidade com TensorFlow + CUDA)
+# ==============================================================================
+
+# --- Core & Utilitarios ---
+numpy>=1.26.0,<2.2.0
+pillow>=10.2.0
+matplotlib>=3.8.0
+python-dotenv>=1.0.1
+tqdm>=4.66.0
+PyYAML>=6.0.1
+
+# --- Visao Computacional & Machine Learning ---
+opencv-python>=4.9.0.80,<5.0.0
+scikit-learn>=1.4.0
+tensorflow>=2.16.1
+ultralytics>=8.3.0
+
+# --- Assistente Virtual (PLN: STT & TTS) ---
+pyttsx3>=2.90
+gTTS>=2.5.1
+SpeechRecognition>=3.10.4
+# Nota: Para captura de microfone local instale tambem PyAudio (opcional no WSL2):
+# Windows: pip install pyaudio
+# Ubuntu/WSL2: sudo apt install portaudio19-dev && pip install pyaudio
+# Nota: Para suporte a GPU NVIDIA RTX 5060 no PyTorch/YOLO (arquitetura Blackwell),
+# instale o PyTorch com CUDA 12.8+ conforme instrucoes no README.md.

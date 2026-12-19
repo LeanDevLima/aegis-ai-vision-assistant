@@ -1,0 +1,26 @@
+# ==============================================================================
+# Aegis AI - Desafio 4 (DIO): Configuracao de Dataset Customizado para YOLO
+# Copie este arquivo para `data.yaml` e ajuste o campo `path` se necessario.
+#
+# Exemplo combinando classes base do monitoramento pessoal (COCO) +
+# 2 NOVAS CLASSES CUSTOMIZADAS anotadas no LabelMe:
+#   - 4: cracha_aegis        (nova classe customizada 1)
+#   - 5: garrafa_termica     (nova classe customizada 2)
+# ==============================================================================
+
+# Caminho relativo a raiz do repositorio (ou caminho da pasta do dataset)
+path: data/datasets/yolo_custom
+
+train: images/train
+val: images/val
+
+# Mapeamento de classes (IDs devem corresponder aos indices nos arquivos .txt)
+names:
+  # --- Classes Base (presentes no COCO) ---
+  0: person
+  1: laptop
+  2: cell phone
+  3: backpack
+  # --- Novas Classes Customizadas (minimo 2 exigidas no Desafio DIO) ---
+  4: cracha_aegis
+  5: garrafa_termica

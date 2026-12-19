@@ -1,0 +1,67 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.conda/
+
+# Environment variables
+.env
+.env.local
+
+# IDE / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model weights & checkpoints pesados
+*.pt
+*.pth
+*.h5
+*.hdf5
+*.keras
+*.onnx
+*.pb
+*.tflite
+*.weights
+runs/
+weights/
+
+# Datasets locais pesados e arquivos gerados (mantendo estrutura via .gitkeep)
+data/datasets/*
+!data/datasets/.gitkeep
+!data/datasets/README.md
+outputs/*
+!outputs/.gitkeep
+
+# Audio temporario do TTS (fallback gTTS)
+*.mp3
+*.wav
