@@ -175,6 +175,18 @@ A pasta `images/` está reservada para armazenar capturas de tela dos resultados
 
 ---
 
+## 🏅 Certificação
+
+Este projeto consolida as entregas práticas do bootcamp **BairesDev - Machine Learning Practitioner** promovido pela **DIO (Digital Innovation One)**:
+
+- **Programa:** BairesDev - Machine Learning Practitioner
+- **Carga Horária:** 96 horas
+- **Conclusão:** 19 de Dezembro de 2026
+- **Código de Autenticação:** `DFNT5OZR`
+- **Certificado (PDF):** [Visualizar Certificado (`DFNT5OZR.pdf`)](DFNT5OZR.pdf)
+
+---
+
 ## 📄 Licença
 
 Projeto educacional desenvolvido para fins de portfólio e conclusão dos desafios práticos da **DIO**, utilizando exclusivamente bibliotecas open-source.
