@@ -1,0 +1,130 @@
+{
+  "arquitetura_resumo": "Arquitetura baseada em microsserviços em nuvem com acesso de clientes Web/Mobile protegido por WAF/CDN e API Gateway, delegando autenticação a um provedor OIDC, processando pedidos em FastAPI de forma assíncrona via Azure Service Bus, com persistência relacional (dados PII), Blob Storage para comprovantes e integração com gateway de pagamento externo.",
+  "componentes_identificados": [
+    "Usuário Web / Mobile",
+    "WAF + CDN",
+    "API Gateway",
+    "Serviço de Autenticação (OIDC / Entra ID)",
+    "Microsserviço de Pedidos (FastAPI)",
+    "Fila de Mensagens (Azure Service Bus)",
+    "Worker de Pagamentos",
+    "Banco SQL (Dados PII)",
+    "Blob Storage (Comprovantes)",
+    "Gateway de Pagamento Externo",
+    "Azure Key Vault"
+  ],
+  "fronteiras_confianca": [
+    "Internet Pública -> WAF + CDN -> API Gateway",
+    "API Gateway -> Rede Privada de Microsserviços (VNet)",
+    "Worker de Pagamentos -> Gateway de Pagamento Externo",
+    "Serviços de Aplicação -> Camada de Dados (Banco SQL, Blob Storage, Key Vault)"
+  ],
+  "analise_stride": [
+    {
+      "categoria": "Spoofing",
+      "descricao_categoria": "Falsificação de identidade de usuários ou serviços (viola Autenticação).",
+      "ameacas": [
+        {
+          "titulo": "Falsificação ou reutilização de tokens JWT no API Gateway",
+          "componentes_afetados": ["API Gateway", "Serviço de Autenticação (OIDC / Entra ID)"],
+          "descricao": "Um invasor pode tentar apresentar tokens expirados, forjados (algoritmo 'none') ou capturados via XSS para se passar por um usuário legítimo.",
+          "severidade": "Alta",
+          "mitigacoes": [
+            "Validar assinatura assimétrica (RS256/ES256), claims `iss`, `aud` e `exp` no API Gateway.",
+            "Utilizar tokens de curta duração com refresh token rotation e MFA para operações sensíveis.",
+            "Aplicar mTLS ou Managed Identities na comunicação serviço-a-serviço."
+          ]
+        }
+      ]
+    },
+    {
+      "categoria": "Tampering",
+      "descricao_categoria": "Modificação não autorizada de dados em trânsito, em repouso ou em filas (viola Integridade).",
+      "ameacas": [
+        {
+          "titulo": "Adulteração de mensagens de pagamento na fila assíncrona",
+          "componentes_afetados": ["Fila de Mensagens (Azure Service Bus)", "Worker de Pagamentos"],
+          "descricao": "Caso um ator comprometido publique ou altere mensagens no Service Bus, valores de pedidos ou contas de destino podem ser manipulados antes da liquidação.",
+          "severidade": "Crítica",
+          "mitigacoes": [
+            "Assinar o payload das mensagens (HMAC/assinatura digital) e revalidar valores contra o Banco SQL no Worker.",
+            "Restringir permissões SAS/RBAC de envio apenas ao Microsserviço de Pedidos e leitura apenas ao Worker.",
+            "Impor TLS 1.3 em todos os canais internos e externos."
+          ]
+        }
+      ]
+    },
+    {
+      "categoria": "Repudiation",
+      "descricao_categoria": "Negação da autoria de transações críticas sem evidências confiáveis (viola Não-Repúdio).",
+      "ameacas": [
+        {
+          "titulo": "Ausência de trilha de auditoria imutável em transações financeiras",
+          "componentes_afetados": ["Microsserviço de Pedidos (FastAPI)", "Worker de Pagamentos"],
+          "descricao": "Sem logs estruturados correlacionados e protegidos contra alteração, um usuário ou administrador pode contestar a execução de um pagamento ou estorno.",
+          "severidade": "Média",
+          "mitigacoes": [
+            "Registrar logs estruturados com `correlation_id`, `user_id`, timestamp UTC (NTP) e hash da operação.",
+            "Centralizar logs em SIEM / Log Analytics com retenção WORM (imutável)."
+          ]
+        }
+      ]
+    },
+    {
+      "categoria": "Information Disclosure",
+      "descricao_categoria": "Exposição indevida de dados confidenciais ou credenciais (viola Confidencialidade).",
+      "ameacas": [
+        {
+          "titulo": "Exposição pública de comprovantes no Blob Storage ou vazamento de PII do Banco SQL",
+          "componentes_afetados": ["Blob Storage (Comprovantes)", "Banco SQL (Dados PII)"],
+          "descricao": "Containers mal configurados com acesso anônimo ou strings de conexão expostas em logs podem vazar dados pessoais protegidos pela LGPD.",
+          "severidade": "Crítica",
+          "mitigacoes": [
+            "Desabilitar acesso público no Blob Storage e emitir URLs SAS temporárias com escopo mínimo.",
+            "Habilitar criptografia em repouso (TDE/CMK via Azure Key Vault) e mascaramento de PII nos logs.",
+            "Isolar Banco SQL e Storage via Private Endpoints."
+          ]
+        }
+      ]
+    },
+    {
+      "categoria": "Denial of Service",
+      "descricao_categoria": "Indisponibilidade do serviço por esgotamento de recursos (viola Disponibilidade).",
+      "ameacas": [
+        {
+          "titulo": "Flooding de requisições na API de pedidos e saturação da fila de pagamentos",
+          "componentes_afetados": ["WAF + CDN", "API Gateway", "Fila de Mensagens (Azure Service Bus)"],
+          "descricao": "Ataques volumétricos ou de camada de aplicação (L7) podem esgotar conexões do banco de dados ou encher a fila de mensagens, bloqueando pedidos legítimos.",
+          "severidade": "Alta",
+          "mitigacoes": [
+            "Configurar Rate Limiting e quotas por IP/usuário no WAF e API Gateway.",
+            "Implementar Dead-Letter Queue (DLQ), circuit breakers, timeouts e autoscaling baseado em profundidade da fila."
+          ]
+        }
+      ]
+    },
+    {
+      "categoria": "Elevation of Privilege",
+      "descricao_categoria": "Obtenção de permissões superiores às autorizadas (viola Autorização).",
+      "ameacas": [
+        {
+          "titulo": "Quebra de controle de acesso (IDOR/BOLA) ou excesso de permissões no Key Vault",
+          "componentes_afetados": ["Microsserviço de Pedidos (FastAPI)", "Azure Key Vault"],
+          "descricao": "Um usuário comum pode tentar acessar ou cancelar pedidos de terceiros alterando IDs na API, ou um serviço comprometido pode ler segredos de outros microsserviços se o RBAC for amplo.",
+          "severidade": "Crítica",
+          "mitigacoes": [
+            "Aplicar verificação de propriedade do recurso (RBAC/ABAC) em todos os endpoints (OWASP API1).",
+            "Adotar princípio do menor privilégio no Azure Key Vault com Managed Identities distintas por serviço."
+          ]
+        }
+      ]
+    }
+  ],
+  "recomendacoes_prioritarias": [
+    "Isolar Banco SQL, Service Bus e Blob Storage com Private Endpoints e bloquear acesso público.",
+    "Validar assinatura e integridade das mensagens de pagamento no Worker contra o estado do Banco SQL.",
+    "Aplicar RBAC granular por Managed Identity no Azure Key Vault e verificação anti-BOLA nos endpoints FastAPI.",
+    "Configurar Rate Limiting no WAF/API Gateway e trilha de auditoria imutável para todas as transações."
+  ],
+  "relatorio_markdown": "# Relatório de Modelagem de Ameaças (STRIDE)\n\nConsulte docs/stride/sample_stride_report.md para a versão formatada completa."
+}

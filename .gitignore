@@ -39,8 +39,9 @@ env/
 .DS_Store
 Thumbs.db
 
-# Jupyter
+# Jupyter & Pytest
 .ipynb_checkpoints/
+.pytest_cache/
 
 # Model weights & checkpoints pesados
 *.pt

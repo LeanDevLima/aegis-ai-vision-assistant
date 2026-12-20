@@ -34,7 +34,7 @@ flowchart TD
 
 ---
 
-## 📚 Índice Direto dos 7 Desafios da DIO
+## 📚 Índice Direto dos 7 Desafios da DIO (Módulos Core)
 
 | # | Desafio DIO | Módulo / Pasta | Arquivos Principais | Execução Rápida |
 | :-: | :--- | :--- | :--- | :--- |
@@ -45,6 +45,54 @@ flowchart TD
 | **5** | Sistema de Detecção e Reconhecimento Facial do Zero (TensorFlow) | [`modules/face_recognition/`](modules/face_recognition/README.md) | `face_system.py`, `train_face_classifier.py` | `python main.py recognize-faces --image data/sample_images/grupo.jpg` |
 | **6** | Sistema de Recomendação por Imagens (100% Visual) | [`modules/visual_recommender/`](modules/visual_recommender/README.md) | `recommender.py` | `python main.py recommend --catalog-dir data/datasets/catalog --query data/sample_images/consulta.jpg` |
 | **7** | Assistente Virtual com PLN (Speech-to-Text + Text-to-Speech) | [`modules/voice_assistant/`](modules/voice_assistant/README.md) | `tts_module.py`, `stt_module.py`, `commands.py` | `python main.py assistant --text` |
+
+---
+
+## 🚀 Bootcamp: BairesDev - Machine Learning Training (DIO)
+
+Esta seção integra dois desafios práticos de **DevSecOps e Engenharia de IA Generativa com Azure OpenAI** em `src/`, mantendo a arquitetura desacoplada dos módulos de visão computacional clássica:
+
+> **Nota de organização:** Os desafios teóricos/métricas (matriz de confusão, redes neurais e aplicações de Deep Learning) pertencem ao bootcamp **Introdução ao Machine Learning com a BairesDev** e permanecem separados, sem se misturar aos módulos abaixo (`src/stride_api/` e `src/pytest_agent/`).
+
+| # | Desafio Integrado | Pasta / Documentação | Stack Principal | Saída / Exemplos |
+| :-: | :--- | :--- | :--- | :--- |
+| **1** | **STRIDE Threat Modeling API** — Análise automatizada de ameaças a partir de imagem de diagrama de arquitetura | [`src/stride_api/`](src/stride_api/README.md) | FastAPI + Pydantic + Azure OpenAI (Multimodal) | [`docs/stride/architecture_example.md`](docs/stride/architecture_example.md), [`sample_stride_output.json`](docs/stride/sample_stride_output.json), [`sample_stride_report.md`](docs/stride/sample_stride_report.md) |
+| **2** | **Agente Gerador de Testes com Pytest** — Gera `test_<nome>.py` puro com `import pytest` na linha 1 | [`src/pytest_agent/`](src/pytest_agent/README.md) | LangChain (LCEL) + Azure OpenAI + Pytest | [`examples/calculadora.py`](examples/calculadora.py) → [`examples/test_calculadora.py`](examples/test_calculadora.py), [`examples/validador_senhas.py`](examples/validador_senhas.py) → [`examples/test_validador_senhas.py`](examples/test_validador_senhas.py) |
+
+### Passo a Passo — Instalação, `.env`, API STRIDE, Agente Pytest e `pytest`
+
+1. **Instalar dependências** (no ambiente virtual ativado):
+   ```bash
+   pip install -r requirements.txt
+   ```
+2. **Configurar credenciais do Azure OpenAI no `.env`** (copie `.env.example` para `.env`, sem versionar segredos):
+   ```env
+   AZURE_OPENAI_ENDPOINT=https://seu-recurso.openai.azure.com/
+   AZURE_OPENAI_API_KEY=sua-chave-azure-openai-aqui
+   AZURE_OPENAI_DEPLOYMENT_NAME=gpt-4o
+   AZURE_OPENAI_API_VERSION=2024-06-01
+   ```
+3. **Executar a API STRIDE (Desafio 1):**
+   ```bash
+   uvicorn src.stride_api.app:app --reload --port 8000
+   ```
+   - Swagger UI: `http://localhost:8000/docs`
+   - Health check: `GET http://localhost:8000/health`
+   - Análise STRIDE via `curl` (aceita `png`, `jpg`, `jpeg`, `webp`):
+     ```bash
+     curl -X POST "http://localhost:8000/api/v1/analyze-stride" \
+       -F "diagram=@caminho/para/diagrama.png" \
+       -F "context=Aplicação web em nuvem sujeita à LGPD"
+     ```
+4. **Executar o Agente Gerador de Testes com LangChain (Desafio 2):**
+   ```bash
+   python -m src.pytest_agent.agent examples/calculadora.py
+   python -m src.pytest_agent.agent examples/validador_senhas.py --output-dir examples
+   ```
+5. **Executar os testes automatizados com `pytest`:**
+   ```bash
+   pytest examples/ tests/ -v
+   ```
 
 ---
 
@@ -62,6 +110,13 @@ aegis-ai-vision-assistant/
 │   └── datasets/                      # Datasets locais (transfer learning, YOLO, faces, catálogo)
 ├── outputs/                           # Imagens processadas, gráficos, relatórios JSON e modelos
 ├── images/                            # Capturas de tela para documentação no GitHub
+├── docs/
+│   └── stride/                        # Diagrama de referência e exemplos JSON/Markdown da API STRIDE
+├── examples/                          # Módulos Python de exemplo + testes pytest gerados
+├── src/
+│   ├── stride_api/                    # BairesDev ML Training (Desafio 1): API FastAPI STRIDE + Azure OpenAI
+│   └── pytest_agent/                  # BairesDev ML Training (Desafio 2): Agente LangChain gerador de pytest
+├── tests/                             # Suíte automatizada de testes do repositório
 └── modules/
     ├── __init__.py                    # Utilitários compartilhados (paths, logging, GPU/CPU)
     ├── preprocessing/                 # Desafio 1
